@@ -1,71 +1,66 @@
 import sqlite3
 
-# Nome do arquivo do banco
 DB_NAME = "escola.db"
 
-# Script SQL para criação das tabelas
-CREATE_TABLE_ALUNOS_SQL = """
-CREATE TABLE IF NOT EXISTS alunos (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nome TEXT NOT NULL,
-    idade INTEGER NOT NULL,
-    cpf TEXT NOT NULL
-);
-"""
-CREATE_TABLE_USUARIOS_SQL = """
-CREATE TABLE IF NOT EXISTS usuarios (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    usuario TEXT NOT NULL,
-    senha TEXT NOT NULL,
-    ativo INTEGER NOT NULL
-);
-"""
+# AlunoRepository: Responsável por acessar e manipular os dados da aplicação.
+class ProfessorRepository:
+    def __init__(self, db_name=DB_NAME):
+        self.db_name = db_name
 
-# Dados iniciais
-INSERT_INICIAIS_ALUNOS = """
-INSERT INTO alunos (nome, idade, cpf) VALUES
-('Paulo', 20, "00000000000"),
-('Maria', 22, "00000000000"),
-('João', 19, "00000000000");
-"""
+    def conectar(self):
+        return sqlite3.connect(self.db_name)
 
-INSERT_INICIAIS_USUARIO = """
-INSERT INTO usuarios (usuario, senha, ativo) VALUES
-('senai', 'senai123', 1)
-"""
+    def listar(self):
+        conn = self.conectar()
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, nome, idade, formacao FROM professores;")
+        rows = cursor.fetchall()
+        conn.close()
+        return [{"id": row[0], "nome": row[1], "idade": row[2], "formacao": row[3]} for row in rows]
 
-def init_db():
-    conn = sqlite3.connect(DB_NAME)
-    cursor = conn.cursor()
+    def obter_por_id(self, prof_id):
+        conn = self.conectar()
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, nome, idade, formacao FROM professores WHERE id = ?;", (prof_id,))
+        row = cursor.fetchone()
+        conn.close()
+        if row:
+            return {"id": row[0], "nome": row[1], "idade": row[2], "formacao": row[3]}
+        return None
 
-    # Criar tabela
-    cursor.execute(CREATE_TABLE_ALUNOS_SQL)
-    cursor.execute(CREATE_TABLE_USUARIOS_SQL)
+    def adicionar(self, obj_professor):
+        conn = self.conectar()
+        cursor = conn.cursor()
+        cursor.execute("INSERT INTO professores (nome, idade, formacao) VALUES (?, ?, ?);", (obj_professor.nome, obj_professor.idade, obj_professor.formacao))
+        conn.commit()
+        novo_id = cursor.lastrowid
+        conn.close()
+        return {"id": novo_id, "nome": obj_professor.nome, "idade": obj_professor.idade, "cpf": obj_professor.formacao}
 
-    # Inserir dados iniciais só se tabela estiver vazia: alunos
-    cursor.execute("SELECT COUNT(*) FROM alunos;")
-    count = cursor.fetchone()[0]
-    if count == 0:
-        cursor.execute(INSERT_INICIAIS_ALUNOS)
-        print(">> Dados iniciais inseridos na tabela ALUMOS.")
-    else:
-        print(">> Tabela ALUNOS já contém dados, nada foi inserido.")
+    def atualizar(self, obj_professor):
+        conn = self.conectar()
+        cursor = conn.cursor()
 
-    conn.commit()
+        # Buscar aluno antes de atualizar
+        cursor.execute("SELECT id, nome, idade, formacao FROM professores WHERE id = ?;", (obj_professor.id,))
+        row = cursor.fetchone()
+        if not row:
+            conn.close()
+            return None
 
-    # Inserir dados iniciais só se tabela estiver vazia: usuarios
-    cursor.execute("SELECT COUNT(*) FROM usuarios;")
-    count = cursor.fetchone()[0]
-    if count == 0:
-        cursor.execute(INSERT_INICIAIS_USUARIO)
-        print(">> Dados iniciais inseridos na tabela USUARIOS.")
-    else:
-        print(">> Tabela USUÁRIOS já contém dados, nada foi inserido.")
+        cursor.execute(
+            "UPDATE alunos SET nome = ?, idade = ?, cpf = ? WHERE id = ?;",
+            (obj_professor.nome, obj_professor.idade, obj_professor.formacao, obj_professor.id),
+        )
+        conn.commit()
+        conn.close()
+        return {"id": obj_professor.id, "nome": obj_professor.nome, "idade": obj_professor.idade, "formacao": obj_professor.formacao}
 
-    conn.commit()
-    conn.close()
-
-    print(">> Banco inicializado com sucesso!")
-
-if __name__ == "__main__":
-    init_db()
+    def remover(self, prof_id):
+        conn = self.conectar()
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM professores WHERE id = ?;", (prof_id,))
+        conn.commit()
+        linhas_afetadas = cursor.rowcount
+        conn.close()
+        return linhas_afetadas > 0
