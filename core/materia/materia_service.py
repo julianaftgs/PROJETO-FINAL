@@ -1,15 +1,15 @@
-from core.aluno.aluno_repository import AlunoRepository
-from core.aluno.aluno import Aluno  #todos necessitam conhecer o modelo, o controller, o repository e o service.
+from core.materia.materia_repository import MateriaRepository
+from core.materia.materia import Materia  #todos necessitam conhecer o modelo, o controller, o repository e o service.
 
 class AlunoService: #é uma classe
     def __init__(self):
-        self.repository = AlunoRepository() #propriedade
+        self.repository = MateriaRepository() #propriedade
 
-    def listar_alunos(self): #traz todos os alunos
+    def listar_marterias(self): 
         return self.repository.listar()
     
-    def adicionar_aluno(self, aluno):
-        if isinstance(aluno, Aluno):  #verificar se este objeto é igual a classe
+    def adicionar_materia(self, materia):
+        if isinstance(materia, Materia):  #verificar se este objeto é igual a classe
             return self.repository.adicionar(aluno) #se ele não conseguir criar vai retornar com uma lista vazia, a camada de serviço necessário checar
         else:
             return None

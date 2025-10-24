@@ -1,7 +1,9 @@
-class Aluno:
-    def __init__(self, id=0, nome="", idade=0, cpf=""):
+class Materia:
+    def __init(self, id=None, nome="", sigla_curricular="", descricao=""):
         self.__id = id
         self.__nome = nome
+        self.__sigla_curricular = sigla_curricular
+        self.__descricao = descricao
 
 
     @property
@@ -10,7 +12,8 @@ class Aluno:
     @id.setter
     def id(self, novo_id):
         self.__id = novo_id
-    
+
+
     @property
     def nome(self):
         return self.__nome
@@ -19,15 +22,15 @@ class Aluno:
         self.__nome = novo_nome
 
     @property
-    def idade(self):
-        return self.__idade
-    @idade.setter
-    def idade(self, nova_idade):
-        self.__idade = nova_idade
+    def sigla_curricular(self):
+        return self.__sigla_curricular
+    @sigla_curricular.setter
+    def sigla_curricular(self, nova_sigla_curricular):
+        self.__sigla_curricular = nova_sigla_curricular
 
     @property
-    def cpf(self):
-        return self.__cpf
-    @cpf.setter
-    def cpf(self, novo_cpf):
-        self.__cpf = novo_cpf
+    def descricao(self):
+         return self.__descricao
+    @descricao.setter
+    def descricao(self, novo_descricao):
+        self.__descricao = novo_descricao
