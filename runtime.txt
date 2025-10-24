@@ -1,0 +1,1 @@
+python-3.11.9  #vc informa a versão do python que vc quer utilizar

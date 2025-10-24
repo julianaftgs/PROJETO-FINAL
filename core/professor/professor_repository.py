@@ -13,63 +13,54 @@ class ProfessorRepository:
     def listar(self):
         conn = self.conectar()
         cursor = conn.cursor()
-        cursor.execute("SELECT id, professor, senha, ativo FROM professores;")
+        cursor.execute("SELECT id, nome, idade, formacao FROM professores;")
         rows = cursor.fetchall()
         conn.close()
-        return [
-            {"id": row[0], "professor": row[1], "senha": row[2], "ativo": bool(row[3])}
-            for row in rows
-        ]
+        return [{"id": row[0], "nome": row[1], "idade": row[2], "formacao": row[3]} for row in rows]
 
-    def obter_por_id(self, professor_id):
+    def obter_por_id(self, prof_id):
         conn = self.conectar()
         cursor = conn.cursor()
-        cursor.execute("SELECT id, professor, senha, ativo FROM professores WHERE id = ?;", (professor_id,))
+        cursor.execute("SELECT id, nome, idade, formacao FROM professores WHERE id = ?;", (prof_id,))
         row = cursor.fetchone()
         conn.close()
         if row:
-            return {"id": row[0], "professor": row[1], "senha": row[2], "ativo": bool(row[3])}
+            return {"id": row[0], "nome": row[1], "idade": row[2], "formacao": row[3]}
         return None
 
-    def adicionar(self, obj_professor: Professor):
+    def adicionar(self, obj_professor):
         conn = self.conectar()
         cursor = conn.cursor()
-        cursor.execute(
-            "INSERT INTO professores (professor, senha, ativo) VALUES (?, ?, ?);",
-            (obj_professor.professor, obj_professor.senha, int(obj_professor.ativo)),
-        )
+        cursor.execute("INSERT INTO professores (nome, idade, formacao) VALUES (?, ?, ?);", (obj_professor.nome, obj_professor.idade, obj_professor.formacao))
         conn.commit()
         novo_id = cursor.lastrowid
         conn.close()
-        return {"id": novo_id, "professor": obj_professor.professor, "ativo": obj_professor.ativo}
+        return {"id": novo_id, "nome": obj_professor.nome, "idade": obj_professor.idade, "cpf": obj_professor.formacao}
 
-    def atualizar(self, obj_professor: Professor):
+    def atualizar(self, obj_professor):
         conn = self.conectar()
         cursor = conn.cursor()
+
+        # Buscar aluno antes de atualizar
+        cursor.execute("SELECT id, nome, idade, formacao FROM professores WHERE id = ?;", (obj_professor.id,))
+        row = cursor.fetchone()
+        if not row:
+            conn.close()
+            return None
+
         cursor.execute(
-            "UPDATE usuarios SET usuario = ?, senha = ?, ativo = ? WHERE id = ?;",
-           (obj_professor.professor, obj_professor.senha, int(obj_professor.ativo), obj_professor.id),
+            "UPDATE professores SET nome = ?, idade = ?, formacao = ? WHERE id = ?;",
+            (obj_professor.nome, obj_professor.idade, obj_professor.formacao, obj_professor.id),
         )
         conn.commit()
-        linhas = cursor.rowcount
         conn.close()
-        return linhas > 0
+        return {"id": obj_professor.id, "nome": obj_professor.nome, "idade": obj_professor.idade, "formacao": obj_professor.formacao}
 
-    def remover(self, professor_id):
+    def remover(self, prof_id):
         conn = self.conectar()
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM professores WHERE id = ?;", (professor_id,))
+        cursor.execute("DELETE FROM professores WHERE id = ?;", (prof_id,))
         conn.commit()
-        linhas = cursor.rowcount
+        linhas_afetadas = cursor.rowcount
         conn.close()
-        return linhas > 0
-   
-    def buscar_professor_por_professor_senha(self, professor, senha):
-        conn = self.conectar()
-        cursor = conn.cursor()
-        cursor.execute("SELECT id, professor, senha, ativo FROM professores WHERE usuario = ? AND senha = ? AND ativo = 1;", (professor, senha))
-        row = cursor.fetchone()
-        conn.close()
-        if row:
-            return {"id": row[0], "professor": row[1], "senha": row[2], "ativo": bool(row[3])}
-        return None
+        return linhas_afetadas > 0
