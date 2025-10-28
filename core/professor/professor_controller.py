@@ -3,49 +3,48 @@ from core.professor.professor_service import ProfessorService
 from core.professor.professor import Professor
 from core.autenticacao.autenticacao import autenticacao
 
-service = ProfessorService()
+professor_service = ProfessorService()
 
-controller = Blueprint('professor', __name__, url_prefix='/professores')
+professor_controller = Blueprint('professor', __name__, url_prefix='/professores')
 
-@controller.route('/', methods=['GET'])
+@professor_controller.route('/', methods=['GET'])
 @autenticacao
-def listar():
-    objeto = service.listar_professores()
-    return jsonify(objeto)
+def listar_professores():
+    professores = professor_service.listar_professores()
+    return jsonify(professores)
 
-@controller.route('/', methods=['POST'])
+@professor_controller.route('/', methods=['POST'])
 @autenticacao
-def adicionar():
+def adicionar_professor():
     dados = request.get_json()
-    obj = Professor(id=0, professor=dados["professor"],
-                      senha=dados["senha"],
-                      ativo=dados["ativo"])
-    objeto = service.adicionar_professor(obj)
-    return jsonify(objeto), 201
+    obj_professor = Professor(id=0, nome=dados["nome"], 
+                      idade=dados["idade"], formacao=dados["formacao"])
+    professor = professor_service.adicionar_professor(obj_professor)
+    return jsonify(professor), 201
 
-@controller.route('/<int:id>', methods=['GET'])
+@professor_controller.route('/<int:id>', methods=['GET'])
 @autenticacao
-def obter(id):
-    objeto = service.obter_professor_por_id(id)
-    if objeto:
-        return jsonify(objeto)
+def obter_professor(id):
+    professor = professor_service.obter_professor_por_id(id)
+    if professor:
+        return jsonify(professor)
     else:
         return jsonify({"erro": "Professor não encontrado"}), 404
 
-@controller.route('/<int:id>', methods=['DELETE'])
-@autenticacao    
-def remover(id):
-    sucesso = service.remover_professor(id)
+@professor_controller.route('/<int:id>', methods=['DELETE'])   
+@autenticacao 
+def remover_professor(id):
+    sucesso = professor_service.remover_professor(id)
     return jsonify(sucesso)
 
-@controller.route('/', methods=['PUT'])
+@professor_controller.route('/', methods=['PUT'])
 @autenticacao
-def atualizar():
+def atualizar_professor():
     dados = request.get_json()
-    obj = Professor(id=dados["id"], professor=dados["professor"],
-                      senha=dados["senha"], ativo=dados["ativo"])
-    objeto = service.atualizar_professor(obj)
-    if objeto:
-        return jsonify(objeto)
+    obj_professor = Professor(id=dados["id"], nome=dados["nome"],
+                      idade=dados["idade"], formacao=dados["formacao"])
+    professor = professor_service.atualizar_professor(obj_professor)
+    if professor:
+        return jsonify(professor)
     else:
         return jsonify({"erro": "Professor não encontrado"}), 404

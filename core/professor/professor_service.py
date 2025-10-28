@@ -19,7 +19,7 @@ class UsuarioService: #é uma classe
             if professor.id > 0:
                 return self.repository.atualizar(professor)
             else:
-                return "ID do aluno é obrigatório para a atualização"
+                return "ID do professor é obrigatório para a atualização"
         else:
             return None    
 

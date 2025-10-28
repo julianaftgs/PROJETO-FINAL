@@ -1,39 +1,38 @@
 from core.materia.materia_repository import MateriaRepository
-from core.materia.materia import Materia  #todos necessitam conhecer o modelo, o controller, o repository e o service.
+from core.materia.materia import Materia
 
-class AlunoService: #é uma classe
+class MateriaService:
     def __init__(self):
-        self.repository = MateriaRepository() #propriedade
+        self.repository = MateriaRepository()
 
-    def listar_marterias(self): 
+
+    def listar_materias(self):
         return self.repository.listar()
     
     def adicionar_materia(self, materia):
-        if isinstance(materia, Materia):  #verificar se este objeto é igual a classe
-            return self.repository.adicionar(aluno) #se ele não conseguir criar vai retornar com uma lista vazia, a camada de serviço necessário checar
+          if isinstance(materia, Materia):
+            return self.repository.adicionar(materia)    
+          else:
+            return None
+    def atualizar_materia(self, materia):
+        if isinstance(materia, Materia):
+            if materia.id > 0:
+                return self.repository.atualizar(materia)
+            else:
+                return "ID do materia é obrigatorio para a atualização"
         else:
             return None
-        
-    def atualizar_aluno(self, aluno):  
-        if isinstance(aluno, Aluno):
-            if aluno.id > 0:
-                return self.repository.atualizar(aluno)
-            else:
-                return "ID do aluno é obrigatório para a atualização"
-        else:
-            return None    
 
-    def remover_aluno(self, aluno_id):
-        sucesso = self.repository.remover(aluno_id)
+    def remover_materia(self, materia_id):
+        sucesso = self.repository.remover(materia_id)
         if not sucesso:
             return None
         else:
-           return {"id": aluno_id, "removido": True}    
+            return {"id":materia_id, "removido": True}
         
-    def obter_aluno_por_id(self, aluno_id):
-        aluno = self.repository.obter_por_id(aluno_id)
-        if not aluno:
+    def obter_materia_por_id(self, materia_id):    
+        materia = self.repository.obter_por_id(materia_id)
+        if not materia:
             return None
         else:
-            return aluno
-           
+            return materia
