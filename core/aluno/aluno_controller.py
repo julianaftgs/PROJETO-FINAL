@@ -19,7 +19,7 @@ def listar_alunos():
 
 #criar outro endpoint
 @aluno_controller.route('/', methods=['POST'])
-@autenticacao
+#@autenticacao
 def adicionar_aluno():
     dados = request.get_json()
     obj_aluno = Aluno(id=0, nome=dados["nome"], idade=dados["idade"], cpf=dados["cpf"])

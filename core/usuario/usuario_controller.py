@@ -5,14 +5,16 @@ from core.autenticacao.autenticacao import autenticacao
 
 service = UsuarioService()
 
-controller = Blueprint('usuario', __name__, url_prefix='/usuarios')
+usuario_controller = Blueprint('usuario', __name__, url_prefix='/usuarios')
 
-@controller.route('/', methods=['GET'])
+@usuario_controller.route('/', methods=['GET'])
+@autenticacao
 def listar():
     objeto = service.listar_usuarios()
     return jsonify(objeto)
 
-@controller.route('/', methods=['POST'])
+@usuario_controller.route('/', methods=['POST'])
+@autenticacao
 def adicionar():
     dados = request.get_json()
     obj = Usuario(id=0, usuario=dados["usuario"],
@@ -21,7 +23,8 @@ def adicionar():
     objeto = service.adicionar_usuario(obj)
     return jsonify(objeto), 201
 
-@controller.route('/<int:id>', methods=['GET'])
+@usuario_controller.route('/<int:id>', methods=['GET'])
+@autenticacao
 def obter(id):
     objeto = service.obter_usuario_por_id(id)
     if objeto:
@@ -29,12 +32,14 @@ def obter(id):
     else:
         return jsonify({"erro": "Usuario não encontrado"}), 404
 
-@controller.route('/<int:id>', methods=['DELETE'])    
+@usuario_controller.route('/<int:id>', methods=['DELETE'])    
+@autenticacao
 def remover(id):
     sucesso = service.remover_usuario(id)
     return jsonify(sucesso)
 
-@controller.route('/', methods=['PUT'])
+@usuario_controller.route('/', methods=['PUT'])
+@autenticacao
 def atualizar():
     dados = request.get_json()
     obj = Usuario(id=dados["id"], usuario=dados["usuario"],

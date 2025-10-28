@@ -1,7 +1,7 @@
 from core.professor.professor_repository import ProfessorRepository
 from core.professor.professor import Professor  #todos necessitam conhecer o modelo, o controller, o repository e o service.
 
-class UsuarioService: #é uma classe
+class ProfessorService: #é uma classe
     def __init__(self):
         self.repository = ProfessorRepository() #propriedade
 
